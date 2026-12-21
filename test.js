@@ -144,6 +144,66 @@ it('supports LicenseRef with exception', function () {
   )
 })
 
+it('supports AdditionRef after WITH', function () {
+  assert.deepStrictEqual(
+    p('MIT WITH AdditionRef-foo'),
+    { license: 'MIT', exception: 'AdditionRef-foo' }
+  )
+  assert.deepStrictEqual(
+    p('MIT WITH DocumentRef-spdx-tool-1.2:AdditionRef-foo'),
+    { license: 'MIT', exception: 'DocumentRef-spdx-tool-1.2:AdditionRef-foo' }
+  )
+  assert.deepStrictEqual(
+    p('MIT WITH DocumentRef-spdx-tool-1.2 : AdditionRef-foo'),
+    { license: 'MIT', exception: 'DocumentRef-spdx-tool-1.2:AdditionRef-foo' }
+  )
+  assert.deepStrictEqual(
+    p('LicenseRef-foo WITH AdditionRef-bar'),
+    { license: 'LicenseRef-foo', exception: 'AdditionRef-bar' }
+  )
+  assert.deepStrictEqual(
+    p('DocumentRef-a:LicenseRef-foo WITH DocumentRef-b:AdditionRef-bar'),
+    {
+      license: 'DocumentRef-a:LicenseRef-foo',
+      exception: 'DocumentRef-b:AdditionRef-bar'
+    }
+  )
+  assert.deepStrictEqual(
+    p('GPL-2.0-only+ WITH AdditionRef-foo'),
+    { license: 'GPL-2.0-only', plus: true, exception: 'AdditionRef-foo' }
+  )
+  assert.deepStrictEqual(
+    p('(MIT WITH AdditionRef-a OR Apache-2.0) AND LicenseRef-b WITH DocumentRef-d:AdditionRef-c'),
+    {
+      left: {
+        left: { license: 'MIT', exception: 'AdditionRef-a' },
+        conjunction: 'or',
+        right: { license: 'Apache-2.0' }
+      },
+      conjunction: 'and',
+      right: {
+        license: 'LicenseRef-b',
+        exception: 'DocumentRef-d:AdditionRef-c'
+      }
+    }
+  )
+})
+
+it('forbids AdditionRef outside of the position after WITH', function () {
+  assert.throws(function () { p('AdditionRef-foo') })
+  assert.throws(function () { p('DocumentRef-a:AdditionRef-foo') })
+  assert.throws(function () { p('MIT AND AdditionRef-foo') })
+  assert.throws(function () { p('(MIT) WITH AdditionRef-foo') })
+})
+
+it('requires a complete AdditionRef after WITH', function () {
+  assert.throws(function () { p('MIT WITH DocumentRef-a:') })
+  assert.throws(function () { p('MIT WITH DocumentRef-a') })
+  assert.throws(function () { p('MIT WITH DocumentRef-a:LicenseRef-foo') })
+  assert.throws(function () { p('MIT WITH LicenseRef-foo') })
+  assert.throws(function () { p('MIT WITH AdditionRef-') })
+})
+
 it('parses simple expressions in parens', function () {
   assert.deepStrictEqual(
     p('(MIT)'),

@@ -67,6 +67,15 @@ The bulk of the SPDX standard describes syntax and semantics of XML metadata fil
     })
     ```
 
+    `WITH` also accepts a custom addition, `AdditionRef-` with an optional `DocumentRef-` prefix, as in SPDX 3.0.1:
+
+    ```javascript
+    assert.deepEqual(
+      parse('MIT WITH DocumentRef-spdx-tool-1.2:AdditionRef-foo'),
+      {license: 'MIT', exception: 'DocumentRef-spdx-tool-1.2:AdditionRef-foo'}
+    )
+    ```
+
 2.  The license expression language, for describing simple and complex license terms, like `MIT` for MIT-licensed and `(GPL-2.0 OR Apache-2.0)` for dual-licensing under GPL 2.0 and Apache 2.0.  `spdx-expression-parse` itself implements license expression language, exporting a parser.
 
     ```javascript
