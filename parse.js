@@ -38,7 +38,20 @@ module.exports = function (tokens) {
         next()
         return t.string
       }
-      throw new Error('Expected exception after `WITH`')
+      var string = ''
+      if (t && t.type === 'DOCUMENTREF') {
+        next()
+        string += 'DocumentRef-' + t.string + ':'
+        if (!parseOperator(':')) {
+          throw new Error('Expected `:` after `DocumentRef-...`')
+        }
+        t = token()
+      }
+      if (t && t.type === 'ADDITIONREF') {
+        next()
+        return string + 'AdditionRef-' + t.string
+      }
+      throw new Error('Expected addition after `WITH`')
     }
   }
 

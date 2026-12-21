@@ -81,6 +81,13 @@ module.exports = function (source) {
     }
   }
 
+  function additionRef () {
+    if (read('AdditionRef-')) {
+      var string = expectIdstring()
+      return { type: 'ADDITIONREF', string: string }
+    }
+  }
+
   function identifier () {
     var begin = index
     var string = idstring()
@@ -108,6 +115,7 @@ module.exports = function (source) {
       operator() ||
       documentRef() ||
       licenseRef() ||
+      additionRef() ||
       identifier()
     )
   }
